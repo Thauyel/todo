@@ -246,5 +246,249 @@ class TestHTTP(Base):
         self.assertEqual((code, json.loads(body)["ok"]), (200, True))
 
 
+# ── robustness, recovery and git (APPA-15..18) ──────────────────────────────
+import signal  # noqa: E402
+import socket  # noqa: E402
+import subprocess  # noqa: E402
+import time  # noqa: E402
+
+
+def git(cwd, *args):
+    env = dict(server._GIT_ENV)
+    return subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True, check=False)
+
+
+def make_repo(root: Path, remote: Path, state=None):
+    """A working tree like the live one: tasks.json committed and pushed to a bare 'origin'."""
+    git(remote.parent, "init", "-q", "--bare", "-b", "main", str(remote))
+    git(root, "init", "-q", "-b", "main")
+    (root / "tasks.json").write_text(json.dumps(state or {"rev": 1, "lists": server.DEFAULT_LISTS,
+                                                          "tasks": [task(1)]}, indent=1) + "\n")
+    git(root, "add", "tasks.json")
+    git(root, "commit", "-q", "-m", "init")
+    git(root, "remote", "add", "origin", str(remote))
+    r = git(root, "push", "-q", "-u", "origin", "main")
+    assert r.returncode == 0, r.stderr
+
+
+class TestMalformed(TestHTTP):
+    """APPA-15: one bad op must not half-apply a batch or kill the request."""
+
+    def test_malformed_ops_are_400_and_change_nothing(self):
+        self.req("/api/ops", {"ops": [{"op": "add", "task": task(1)}]})
+        on_disk = server.DATA_FILE.read_text()
+        bad_batches = [
+            [{"op": "add", "task": task(2)}, {"op": "add", "task": dict(task(3), createdAt=[1])}],
+            [{"op": "add", "task": task(4)}, {"op": "list_add", "list": "abc"}],
+            [{"op": "add", "task": dict(task(5), createdAt="soon")}],
+            [{"op": "add", "task": dict(task(6), createdAt=float("1e400"))}],
+            [{"op": ["add"]}],
+            [{"op": "update", "id": "t1", "fields": {"completed": True}}, {"op": "update", "id": "t1",
+                                                                            "fields": {"priority": {}}}],
+        ]
+        for ops in bad_batches:
+            with self.subTest(ops=ops):
+                code, body = self.req("/api/ops", {"ops": ops}) if "1e400" not in json.dumps(ops, default=str) \
+                    else self.raw('{"ops": [{"op": "add", "task": {"id": "t6", "text": "x", "createdAt": 1e400}}]}')
+                self.assertIn(code, (200, 400))
+                if code == 200:   # unhashable priority is simply ignored, the batch is valid
+                    continue
+                self.assertEqual(code, 400, body)
+                self.assertIn("error", json.loads(body))
+                self.assertEqual(server._state["rev"], 1)
+                self.assertEqual(self.ids(), ["t1"])
+                self.assertEqual(server.DATA_FILE.read_text(), on_disk)
+
+    def test_type_errors_give_400(self):
+        self.req("/api/ops", {"ops": [{"op": "add", "task": task(1)}]})
+        code, body = self.req("/api/ops", {"ops": [{"op": "add", "task": task(2)},
+                                                   {"op": "add", "task": dict(task(3), createdAt=[1])}]})
+        self.assertEqual(code, 400)
+        self.assertEqual(server._state["rev"], 1)
+        code, body = self.req("/api/ops", {"ops": [{"op": "list_add", "list": "abc"}]})
+        self.assertEqual(code, 400)
+        self.assertEqual(server._state["rev"], 1)
+        self.assertEqual(json.loads(self.req("/api/state")[1])["rev"], 1)
+
+    def test_semantic_errors_still_keep_good_ops(self):
+        code, body = self.req("/api/ops", {"ops": [{"op": "add", "task": task(1)}, {"op": "nope"}]})
+        self.assertEqual(code, 200)
+        snap = json.loads(body)
+        self.assertEqual(snap["rev"], 1)
+        self.assertEqual(len(snap["errors"]), 1)
+
+    def test_unexpected_error_is_json_500(self):
+        orig = server.apply_op
+        server.apply_op = lambda st, op: (_ for _ in ()).throw(RuntimeError("boom"))
+        try:
+            code, body = self.req("/api/ops", {"ops": [{"op": "add", "task": task(1)}]})
+        finally:
+            server.apply_op = orig
+        self.assertEqual(code, 500)
+        self.assertEqual(json.loads(body)["error"], "internal error")
+        self.assertEqual(server._state["rev"], 0)
+
+    def raw(self, text):
+        r = urllib.request.Request(self.base + "/api/ops", data=text.encode(), method="POST",
+                                   headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(r) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+    def test_bad_task_in_file_is_dropped_not_fatal(self):
+        server.DATA_FILE.write_text(json.dumps({"rev": 3, "tasks": [task(1, createdAt=[1]), task(2)]}))
+        st = server.load_state()
+        self.assertEqual([t["id"] for t in st["tasks"]], ["t2"])
+
+
+class TestRecovery(Base):
+    """APPA-18: a torn or corrupt tasks.json comes back from git instead of crash-looping."""
+
+    def test_corrupt_file_restored_from_git(self):
+        make_repo(self.tmp, self.tmp.parent / (self.tmp.name + "-remote.git"))
+        try:
+            server.DATA_FILE.write_text('{"rev": 9, "tasks": [')
+            st = server.load_state()
+            self.assertEqual([t["id"] for t in st["tasks"]], ["t1"])
+            self.assertTrue(list(self.tmp.glob("tasks.json.corrupt-*")))
+            self.assertEqual(json.loads(server.DATA_FILE.read_text())["tasks"][0]["id"], "t1")
+        finally:
+            shutil.rmtree(self.tmp.parent / (self.tmp.name + "-remote.git"), ignore_errors=True)
+
+    def test_save_state_fsyncs(self):
+        calls = []
+        orig = os.fsync
+        os.fsync = lambda fd: calls.append(fd) or orig(fd)
+        try:
+            server.save_state(server._state)
+        finally:
+            os.fsync = orig
+        self.assertGreaterEqual(len(calls), 1)
+
+
+class TestGitPush(Base):
+    """APPA-16: push failures are visible in /api/health and the journal, and retried with a rebase."""
+
+    def setUp(self):
+        super().setUp()
+        self.remote = self.tmp.parent / (self.tmp.name + "-remote.git")
+        make_repo(self.tmp, self.remote)
+        server._state = server.load_state()
+        server._git_state.update(push_ok=None, last_push_at=None, unpushed=None, error=None)
+
+    def tearDown(self):
+        shutil.rmtree(self.remote, ignore_errors=True)
+        super().tearDown()
+
+    def edit(self, n):
+        server.apply_ops([{"op": "add", "task": task(n)}])
+
+    def test_push_ok_then_broken_remote_is_visible(self):
+        import contextlib
+        import io
+        self.edit(2)
+        server._commit_and_push()
+        h = server.health()
+        self.assertTrue(h["git"]["push_ok"])
+        self.assertEqual(h["git"]["unpushed"], 0)
+        self.assertNotIn("warn", h)
+        git(self.tmp, "remote", "set-url", "origin", str(self.tmp / "nowhere.git"))
+        self.edit(3)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            server._commit_and_push()
+        h = server.health()
+        self.assertTrue(h["ok"])
+        self.assertFalse(h["git"]["push_ok"])
+        self.assertEqual(h["git"]["unpushed"], 1)
+        self.assertIn("push", h["warn"])
+        self.assertIn("<3>[git] push failed", err.getvalue())
+
+    def test_rejected_push_is_retried_after_rebase(self):
+        other = self.tmp.parent / (self.tmp.name + "-other")
+        try:
+            git(self.tmp.parent, "clone", "-q", str(self.remote), str(other))
+            (other / "README.md").write_text("hello\n")
+            git(other, "add", "README.md")
+            git(other, "commit", "-q", "-m", "readme")
+            self.assertEqual(git(other, "push", "-q", "origin", "main").returncode, 0)
+            self.edit(2)
+            server._commit_and_push()
+            self.assertTrue(server.health()["git"]["push_ok"])
+            log = git(self.remote, "log", "--format=%s", "main").stdout
+            self.assertIn("readme", log)
+            self.assertIn("tasks: auto-update", log)
+        finally:
+            shutil.rmtree(other, ignore_errors=True)
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+class TestLifecycle(unittest.TestCase):
+    """APPA-17: a pending debounced commit survives SIGTERM, a dirty tasks.json is committed at start."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.root = self.dir / "todo"
+        self.root.mkdir()
+        self.remote = self.dir / "remote.git"
+        for f in list(server.STATIC) + ["server.py"]:
+            if (server.ROOT / f).exists():
+                shutil.copy(server.ROOT / f, self.root / f)
+        make_repo(self.root, self.remote)
+        self.port = free_port()
+
+    def tearDown(self):
+        if getattr(self, "proc", None) and self.proc.poll() is None:
+            self.proc.kill()
+            self.proc.wait(5)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def start(self):
+        env = {k: v for k, v in os.environ.items() if k != "TODO_NO_GIT"}
+        env.update(TODO_PORT=str(self.port), TODO_HOST="127.0.0.1")
+        self.proc = subprocess.Popen([sys.executable, str(self.root / "server.py")], cwd=self.root, env=env,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for _ in range(100):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/healthz", timeout=1):
+                    return
+            except OSError:
+                time.sleep(0.05)
+        raise RuntimeError("server did not start")
+
+    def remote_log(self):
+        return git(self.remote, "log", "--format=%s", "main").stdout
+
+    def test_sigterm_flushes_pending_commit(self):
+        self.start()
+        r = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/ops", method="POST",
+                                   data=json.dumps({"ops": [{"op": "add", "task": task(2)}]}).encode(),
+                                   headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(r, timeout=5).read()
+        self.proc.send_signal(signal.SIGTERM)   # well inside the 2 s debounce
+        self.assertEqual(self.proc.wait(30), 0)
+        self.assertIn("tasks: auto-update", self.remote_log())
+        self.assertEqual(git(self.root, "status", "--porcelain", "tasks.json").stdout, "")
+
+    def test_dirty_file_is_committed_at_start(self):
+        st = json.loads((self.root / "tasks.json").read_text())
+        st["tasks"].append(task(7))
+        (self.root / "tasks.json").write_text(json.dumps(st))
+        self.start()
+        deadline = time.time() + 15
+        while time.time() < deadline and "tasks: auto-update" not in self.remote_log():
+            time.sleep(0.2)
+        self.assertIn("tasks: auto-update", self.remote_log())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

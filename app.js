@@ -74,6 +74,7 @@
           t.completed = !!f.completed;
         }
         if (f.list && s.lists.some((l) => l.id === f.list)) t.list = f.list;
+        if ('note' in f) { const n = String(f.note || '').trim(); if (n) t.note = n; else delete t.note; }
         return;
       }
       case 'delete': { const i = idx(T, op.id); if (i !== -1) T.splice(i, 1); return; }
@@ -246,12 +247,13 @@
     li.innerHTML =
       '<span class="handle" aria-hidden="true">⋮⋮</span>' +
       '<input type="checkbox" class="check" aria-label="done">' +
-      '<span class="text"></span>' +
+      '<span class="body"><span class="text"></span><span class="note" title="note: tap to edit" hidden></span></span>' +
       '<button type="button" class="dot" aria-label="priority"></button>' +
       '<button type="button" class="del" aria-label="delete">×</button>';
     li.querySelector('.check').addEventListener('change', (e) =>
       queue({ op: 'update', id: t.id, fields: { completed: e.target.checked } }));
     li.querySelector('.text').addEventListener('click', () => startEdit(t.id));
+    li.querySelector('.note').addEventListener('click', () => startEdit(t.id, 'note'));
     li.querySelector('.dot').addEventListener('click', () => cyclePriority(t.id));
     li.querySelector('.del').addEventListener('click', () => deleteTask(t.id));
     li.querySelector('.handle').addEventListener('pointerdown', (e) => startDrag(e, t.id));
@@ -262,6 +264,9 @@
     li.classList.toggle('done', !!t.completed);
     const cb = li.querySelector('.check'); if (cb.checked !== !!t.completed) cb.checked = !!t.completed;
     const tx = li.querySelector('.text'); if (tx && tx.textContent !== t.text) tx.textContent = t.text;
+    // a note (e.g. "for: <recipe>" from the recipe app) shows as a muted second line
+    const nt = li.querySelector('.note');
+    if (nt) { const n = t.note || ''; if (nt.textContent !== n) nt.textContent = n; nt.hidden = !n; }
     const dot = li.querySelector('.dot');
     dot.className = 'dot ' + t.priority;
     dot.title = 'priority: ' + t.priority;
@@ -290,14 +295,17 @@
     if (ops.length) queue(...ops);
   }
 
-  function startEdit(id) {
+  function startEdit(id, field = 'text') {
     const li = nodes.get(id);
     const t = view.tasks.find((x) => x.id === id);
     if (!li || !t || editingId) return;
     editingId = id;
-    const span = li.querySelector('.text');
+    const span = li.querySelector(field === 'note' ? '.note' : '.text');
     const inp = document.createElement('input');
-    inp.className = 'edit'; inp.value = t.text; inp.maxLength = 500;
+    inp.className = 'edit' + (field === 'note' ? ' edit-note' : '');
+    inp.value = field === 'note' ? (t.note || '') : t.text;
+    inp.maxLength = field === 'note' ? 2000 : 500;
+    inp.setAttribute('aria-label', field === 'note' ? 'Note (empty removes it)' : 'Task');
     span.replaceWith(inp);
     inp.focus();
     inp.setSelectionRange(inp.value.length, inp.value.length);
@@ -307,6 +315,11 @@
       editingId = null;
       const v = inp.value.trim();
       inp.replaceWith(span);
+      if (field === 'note') {
+        if (save && v !== (t.note || '')) queue({ op: 'update', id, fields: { note: v } });
+        else render();
+        return;
+      }
       if (save && v && v !== t.text) {
         const { text, priority } = parseInput(v);
         const fields = { text };
@@ -493,4 +506,6 @@
   flush();
   poll();
   setInterval(poll, POLL_MS);
+  // offline cold start: sw.js keeps a copy of the app shell (relative URL, so scope is /todo/)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
