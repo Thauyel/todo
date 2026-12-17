@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 2,
+ "rev": 3,
  "lists": [
   {
    "id": "todo",
@@ -11,14 +11,5 @@
    "name": "groceries"
   }
  ],
- "tasks": [
-  {
-   "id": "mxs0w13myj65n4",
-   "text": "çamaşır suyu",
-   "list": "todo",
-   "priority": "medium",
-   "completed": false,
-   "createdAt": 1797539974546
-  }
- ]
+ "tasks": []
 }
