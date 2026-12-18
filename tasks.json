@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 4,
+ "rev": 5,
  "lists": [
   {
    "id": "todo",
@@ -12,6 +12,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "mxs91sq0fhkx7p",
+   "text": "Ye",
+   "list": "todo",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1797553680552
+  },
   {
    "id": "mxs0w91lbs9jyd",
    "text": "çamaşır suyu",
