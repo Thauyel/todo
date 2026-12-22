@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 6,
+ "rev": 7,
  "lists": [
   {
    "id": "todo",
@@ -12,6 +12,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "mxyxz8o9cl9wvw",
+   "text": "tuvalet kağıdı",
+   "list": "groceries",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1797958348713
+  },
   {
    "id": "mxs91sq0fhkx7p",
    "text": "Ye",
