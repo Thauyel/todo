@@ -1,17 +1,19 @@
 # todo
 
 Personal todo / groceries app at https://thauyel.com/todo/. Vanilla HTML/CSS/JS,
-stdlib Python server, no build step, no dependencies.
+stdlib Python server, no build step, no dependencies. Looks: the shared kit v2
+(`/ui/thauyel.css`, light and dark, theme button); `style.css` only adds what the
+kit lacks.
 
 - Lists as tabs (todo, groceries, + your own). Tap the active tab to rename;
   clear the name to delete (with undo).
 - Tap a task to edit, tap its dot to cycle priority, `!h` / `!l` when typing.
-- Drag ⋮⋮ to reorder (mouse and touch); drop onto a tab to move it to that list.
+- Drag `::` to reorder (mouse and touch); drop onto a tab to move it to that list.
 - Paste several lines to add several tasks at once.
 - Undo for delete, clear done and list delete (toast or ctrl+z).
 - Works offline: changes queue locally and sync when the connection is back;
-  a service worker (`sw.js`, network first) keeps the app shell, so the app
-  also opens with no network. PNG icons for iOS and Android.
+  a service worker (`sw.js`, network first) keeps the app shell and the kit (`/ui/`),
+  so the app also opens with no network. PNG icons for iOS and Android.
 - A task's note (e.g. `for: cacio e pepe` from the recipe app) shows as a
   muted second line; tap it to edit, clear it to remove it.
 - Live across devices (polls every 4 s, instantly on focus).

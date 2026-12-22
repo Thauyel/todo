@@ -210,6 +210,17 @@ class TestHTTP(Base):
             self.assertEqual(code, 404, p)
             self.assertNotIn(b"secret", body)
 
+    def test_kit(self):
+        """Page on the shared kit v2, and the service worker keeps the kit for offline starts."""
+        page = self.req("/")[1].decode()
+        sw = self.req("/sw.js")[1].decode()
+        for u in ("/ui/thauyel.css?v=2", "/ui/theme.js?v=2"):
+            self.assertIn(f'"{u}"', page)
+            self.assertIn(f"'{u}'", sw)
+        self.assertIn("/ui/fonts/departure-mono.woff2", sw)
+        self.assertIn("data-tb-theme", page)
+        self.assertNotRegex(self.req("/style.css")[1].decode(), r"#[0-9a-fA-F]{3,8}\b(?![^{]*\{)|font-weight")
+
     def test_state_and_since(self):
         code, body = self.req("/api/ops", {"ops": [{"op": "add", "task": task(1)}]})
         self.assertEqual(code, 200)

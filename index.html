@@ -3,54 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eeeeee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="todo">
 <title>todo</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="/ui/thauyel.css?v=2">
+<script src="/ui/theme.js?v=2"></script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main class="wrap" id="content">
-  <header class="top">
-    <div class="brand">
-      <h1>todo</h1>
-      <span class="sync" id="sync" title="synced" aria-live="polite"><i></i><span id="sync-text">synced</span></span>
+<body class="tb">
+<main class="tb-wrap narrow" id="content">
+  <header class="tb-head">
+    <h1 class="tb-crumb"><a href="/list/">thauyel</a><span class="sep">/</span><span class="app">todo</span></h1>
+    <div class="tb-head-meta">
+      <span id="date"></span>
+      <span class="sync" id="sync" title="synced" aria-live="polite"><i class="tb-dot"></i><span id="sync-text">synced</span></span>
+      <button type="button" class="tb-btn sm" data-tb-theme>theme: auto</button>
     </div>
-    <div class="date" id="date"></div>
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Lists"></nav>
 
   <form class="add" id="add" autocomplete="off">
-    <input id="input" type="text" maxlength="500" enterkeyhint="done"
+    <input class="tb-input" id="input" type="text" maxlength="500" enterkeyhint="done"
            placeholder="add a task" aria-label="New task">
-    <button type="submit" id="add-btn" aria-label="Add" disabled>add</button>
+    <button type="submit" class="tb-btn primary" id="add-btn" aria-label="Add" disabled>add</button>
   </form>
 
   <ul class="list" id="active" aria-label="Open tasks"></ul>
-  <p class="empty" id="empty" hidden>nothing here</p>
+  <p class="tb-empty" id="empty" hidden>nothing here</p>
 
   <section class="done" id="done-wrap" hidden>
     <div class="done-head">
-      <button type="button" class="link" id="done-toggle" aria-expanded="false">done · <span id="done-count">0</span></button>
-      <button type="button" class="link danger" id="clear-done">clear</button>
+      <button type="button" class="tb-btn sm ghost" id="done-toggle" aria-expanded="false">done · <span id="done-count">0</span></button>
+      <button type="button" class="tb-btn sm danger" id="clear-done">clear</button>
     </div>
     <ul class="list" id="done" hidden aria-label="Completed tasks"></ul>
   </section>
 
-  <footer class="help">
+  <footer class="tb-foot help">
     <span class="kb">enter add</span><span>tap text or note edit</span><span>tap dot priority</span>
-    <span>drag ⋮⋮ reorder · onto a tab to move</span><span>!h / !l priority</span>
+    <span>drag :: reorder · onto a tab to move</span><span>!h / !l priority</span>
     <span>paste lines = many</span><span class="kb">n new · ctrl+z undo</span>
   </footer>
 </main>
 
-<div class="toast" id="toast" hidden><span id="toast-text"></span><button type="button" id="toast-undo">undo</button></div>
+<div class="tb-toast toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo">undo</button></div>
 
 <script src="app.js"></script>
 </body>

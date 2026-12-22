@@ -211,7 +211,8 @@
     el.tabs.textContent = '';
     for (const l of view.lists) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'tab' + (l.id === current ? ' on' : '');
+      b.type = 'button'; b.className = 'tb-btn tab';
+      b.setAttribute('aria-pressed', String(l.id === current));
       b.dataset.list = l.id;
       b.title = l.id === current ? 'tap again to rename / delete' : '';
       b.append(l.name);
@@ -220,7 +221,8 @@
       el.tabs.append(b);
     }
     const plus = document.createElement('button');
-    plus.type = 'button'; plus.className = 'tab plus'; plus.textContent = '+'; plus.title = 'new list';
+    plus.type = 'button'; plus.className = 'tb-btn ghost tab'; plus.textContent = '+'; plus.title = 'new list';
+    plus.setAttribute('aria-label', 'new list');
     plus.addEventListener('click', newList);
     el.tabs.append(plus);
   }
@@ -243,9 +245,10 @@
     const li = document.createElement('li');
     li.className = 'row' + (fresh.has(t.id) ? ' new' : '');
     fresh.delete(t.id);
+    li.addEventListener('animationend', () => li.classList.remove('new'));   // or every move (drag) replays it
     li.dataset.id = t.id;
     li.innerHTML =
-      '<span class="handle" aria-hidden="true">⋮⋮</span>' +
+      '<span class="handle" aria-hidden="true">::</span>' +
       '<input type="checkbox" class="check" aria-label="done">' +
       '<span class="body"><span class="text"></span><span class="note" title="note: tap to edit" hidden></span></span>' +
       '<button type="button" class="dot" aria-label="priority"></button>' +
@@ -270,6 +273,7 @@
     const dot = li.querySelector('.dot');
     dot.className = 'dot ' + t.priority;
     dot.title = 'priority: ' + t.priority;
+    dot.setAttribute('aria-label', dot.title);
     li.querySelector('.handle').hidden = !!t.completed;
     li.title = 'added ' + new Date(t.createdAt).toLocaleString();
   }
@@ -302,7 +306,7 @@
     editingId = id;
     const span = li.querySelector(field === 'note' ? '.note' : '.text');
     const inp = document.createElement('input');
-    inp.className = 'edit' + (field === 'note' ? ' edit-note' : '');
+    inp.className = 'tb-input edit' + (field === 'note' ? ' edit-note' : '');
     inp.value = field === 'note' ? (t.note || '') : t.text;
     inp.maxLength = field === 'note' ? 2000 : 500;
     inp.setAttribute('aria-label', field === 'note' ? 'Note (empty removes it)' : 'Task');
