@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 5,
+ "rev": 6,
  "lists": [
   {
    "id": "todo",
@@ -19,14 +19,6 @@
    "priority": "medium",
    "completed": false,
    "createdAt": 1797553680552
-  },
-  {
-   "id": "mxs0w91lbs9jyd",
-   "text": "çamaşır suyu",
-   "list": "groceries",
-   "priority": "medium",
-   "completed": false,
-   "createdAt": 1797539984841
   }
  ]
 }
