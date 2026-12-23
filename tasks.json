@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 10,
+ "rev": 11,
  "lists": [
   {
    "id": "todo",
@@ -14,7 +14,7 @@
  "tasks": [
   {
    "id": "my05vu0zo8j74x",
-   "text": "süt",
+   "text": "süt: atacan high protein",
    "list": "groceries",
    "priority": "medium",
    "completed": false,
