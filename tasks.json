@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 12,
+ "rev": 13,
  "lists": [
   {
    "id": "todo",
@@ -33,8 +33,9 @@
    "text": "havlu kağıt",
    "list": "groceries",
    "priority": "medium",
-   "completed": false,
-   "createdAt": 1797958367042
+   "completed": true,
+   "createdAt": 1797958367042,
+   "doneAt": 1798032186764
   },
   {
    "id": "mxyxz8o9cl9wvw",
