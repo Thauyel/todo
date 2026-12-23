@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 18,
+ "rev": 19,
  "lists": [
   {
    "id": "todo",
@@ -12,6 +12,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my08rrd0hw3y80",
+   "text": "Kanye",
+   "list": "todo",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798036941636
+  },
   {
    "id": "my05vu0zo8j74x",
    "text": "süt: atacan high protein, emin oyoüurt dolabındaki günlük süt, cungo: herhangi",
