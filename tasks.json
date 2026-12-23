@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 20,
+ "rev": 21,
  "lists": [
   {
    "id": "todo",
@@ -16,6 +16,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my0d6qghbbhjuu",
+   "text": "la vie pralive - lluvia",
+   "list": "tryemek-8hja",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798044358769
+  },
   {
    "id": "my08rrd0hw3y80",
    "text": "Kanye",
