@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 9,
+ "rev": 10,
  "lists": [
   {
    "id": "todo",
@@ -12,6 +12,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my05vu0zo8j74x",
+   "text": "süt",
+   "list": "groceries",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798032092868
+  },
   {
    "id": "mxyy035g7hiry4",
    "text": "yumuşatıcı(kendimizi şımartmak için zorunlu değil)",
