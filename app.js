@@ -198,8 +198,6 @@
     el.doneCount.textContent = done.length;
     el.done.hidden = !doneOpen;
     el.doneToggle.setAttribute('aria-expanded', String(doneOpen));
-    const left = view.tasks.filter((t) => t.list === current && !t.completed).length;
-    document.title = left ? `todo (${left})` : 'todo';
     // drop nodes for tasks that no longer exist
     const alive = new Set(view.tasks.map((t) => t.id));
     for (const [id, li] of nodes) if (!alive.has(id)) { li.remove(); nodes.delete(id); }
