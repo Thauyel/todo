@@ -2,7 +2,7 @@
    Online: always the server's current files (network first; the cached copy is refreshed).
    Offline: the last copy of the shell. The API is never cached here: app.js keeps the lists and an
    offline queue of edits in localStorage and syncs them when the network is back. */
-const SHELL = 'todo-shell-v2';
+const SHELL = 'todo-shell-v3';
 const FILES = ['./', 'app.js', 'style.css', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png'];
 // The shared style kit lives outside this scope, but the page's requests for it pass through here, so it works offline too.
 const KIT = ['/ui/thauyel.css?v=2', '/ui/theme.js?v=2', '/ui/fonts/departure-mono.woff2'];
