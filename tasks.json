@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 17,
+ "rev": 18,
  "lists": [
   {
    "id": "todo",
@@ -51,8 +51,9 @@
    "text": "Ye",
    "list": "todo",
    "priority": "medium",
-   "completed": false,
-   "createdAt": 1797553680552
+   "completed": true,
+   "createdAt": 1797553680552,
+   "doneAt": 1798036938121
   }
  ]
 }
