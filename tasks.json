@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 11,
+ "rev": 12,
  "lists": [
   {
    "id": "todo",
@@ -14,7 +14,7 @@
  "tasks": [
   {
    "id": "my05vu0zo8j74x",
-   "text": "süt: atacan high protein",
+   "text": "süt: atacan high protein, emin oyoüurt dolabındaki günlük süt, cungo: herhangi",
    "list": "groceries",
    "priority": "medium",
    "completed": false,
