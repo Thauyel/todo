@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 21,
+ "rev": 22,
  "lists": [
   {
    "id": "todo",
@@ -16,6 +16,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my4f2z4akib8n5",
+   "text": "Balıkçı Kenan",
+   "list": "tryemek-8hja",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798289407307
+  },
   {
    "id": "my0d6qghbbhjuu",
    "text": "la vie pralive - lluvia",
