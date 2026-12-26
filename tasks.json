@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 23,
+ "rev": 24,
  "lists": [
   {
    "id": "todo",
@@ -16,6 +16,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my4f3bnaw1viwz",
+   "text": "Pas Thai",
+   "list": "tryemek-8hja",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798289423542
+  },
   {
    "id": "my4f36bn7a2wnw",
    "text": "Çapa Kebabçı",
