@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 22,
+ "rev": 23,
  "lists": [
   {
    "id": "todo",
@@ -16,6 +16,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my4f36bn7a2wnw",
+   "text": "Çapa Kebabçı",
+   "list": "tryemek-8hja",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798289416643
+  },
   {
    "id": "my4f2z4akib8n5",
    "text": "Balıkçı Kenan",
