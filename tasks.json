@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 25,
+ "rev": 26,
  "lists": [
   {
    "id": "todo",
@@ -16,6 +16,14 @@
   }
  ],
  "tasks": [
+  {
+   "id": "my4f3rv8jh38up",
+   "text": "Dominos",
+   "list": "tryemek-8hja",
+   "priority": "medium",
+   "completed": false,
+   "createdAt": 1798289444564
+  },
   {
    "id": "my4f3bnaw1viwz",
    "text": "Pad Thai",
