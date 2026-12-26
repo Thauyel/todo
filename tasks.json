@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 24,
+ "rev": 25,
  "lists": [
   {
    "id": "todo",
@@ -18,7 +18,7 @@
  "tasks": [
   {
    "id": "my4f3bnaw1viwz",
-   "text": "Pas Thai",
+   "text": "Pad Thai",
    "list": "tryemek-8hja",
    "priority": "medium",
    "completed": false,
