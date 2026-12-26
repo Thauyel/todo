@@ -1,6 +1,6 @@
 {
  "version": 2,
- "rev": 26,
+ "rev": 27,
  "lists": [
   {
    "id": "todo",
@@ -63,14 +63,6 @@
    "priority": "medium",
    "completed": false,
    "createdAt": 1798036941636
-  },
-  {
-   "id": "my05vu0zo8j74x",
-   "text": "süt: atacan high protein, emin oyoüurt dolabındaki günlük süt, cungo: herhangi",
-   "list": "groceries",
-   "priority": "medium",
-   "completed": false,
-   "createdAt": 1798032092868
   },
   {
    "id": "mxyy035g7hiry4",
